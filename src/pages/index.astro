@@ -5,6 +5,7 @@ import DockIcons from '../components/DockIcons.astro';
 import ArchitectureModal from '../components/ArchitectureModal.astro';
 import PriorityLabModal from '../components/PriorityLabModal.astro';
 import CheatSheetModal from '../components/CheatSheetModal.astro';
+import ConfigBuilderModal from '../components/ConfigBuilderModal.astro';
 import { NGINX_MODULES } from '../data/nginxModules';
 ---
 
@@ -27,6 +28,9 @@ import { NGINX_MODULES } from '../data/nginxModules';
 					</span>
 				</div>
 				<div class="toolbar-btns">
+					<button type="button" class="glossy-btn glossy-btn--sm" data-open-modal="modal-builder">
+						Config Builder
+					</button>
 					<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--neutral" data-open-modal="modal-arch">
 						Architecture
 					</button>
@@ -156,7 +160,10 @@ import { NGINX_MODULES } from '../data/nginxModules';
 			<!-- Middle row: Interactive nginx.conf Inspector/Editor + Brain Log -->
 			<div class="detail-grid">
 				<WindowFrame title="NGINX.CONF" windowId="config-window">
-					<div slot="actions">
+					<div slot="actions" style="display:inline-flex; gap:6px; align-items:center;">
+						<button type="button" class="glossy-btn glossy-btn--sm" data-open-modal="modal-builder">
+							Build UI
+						</button>
 						<div class="config-mode-tabs" role="group" aria-label="Config view mode">
 							<button type="button" class="config-mode-btn" id="mode-inspect" aria-pressed="true">
 								Inspect
@@ -237,6 +244,7 @@ import { NGINX_MODULES } from '../data/nginxModules';
 	<ArchitectureModal />
 	<PriorityLabModal />
 	<CheatSheetModal />
+	<ConfigBuilderModal />
 
 	<div class="os-toast" id="os-toast" role="status" aria-live="polite"></div>
 </Layout>

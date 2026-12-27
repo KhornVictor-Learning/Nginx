@@ -18,6 +18,7 @@ import {
 	simulateRequest,
 	type SimResponse,
 } from '../lib/nginxSimulator';
+import { initConfigBuilder } from './builder';
 
 interface AppState {
 	moduleId: ModuleId;
@@ -32,6 +33,7 @@ interface AppState {
 	lastResponse: SimResponse | null;
 	burstHistory: Array<{ status: number; label: string }>;
 	runtime: ReturnType<typeof createRuntimeState>;
+	customVirtualFiles: string[] | null;
 	courierTimer: number | null;
 	burstTimer: number | null;
 }
@@ -49,6 +51,7 @@ const state: AppState = {
 	lastResponse: null,
 	burstHistory: [],
 	runtime: createRuntimeState(),
+	customVirtualFiles: null,
 	courierTimer: null,
 	burstTimer: null,
 };
@@ -672,7 +675,7 @@ function runSimulation(animate: boolean): SimResponse {
 			clientIp: getCurrentClientIp(),
 			bodySizeMb: sc.defaultBodySizeMb ?? (els.reqMethod.value === 'POST' ? 10 : 0),
 			simulatedBackendDelayMs: sc.simulatedBackendDelayMs,
-			virtualFiles: sc.virtualFiles,
+			virtualFiles: state.customVirtualFiles ?? sc.virtualFiles,
 		},
 		state.runtime,
 	);
@@ -730,6 +733,7 @@ function selectScenario(scenarioId: string): void {
 	state.toggleStates.clear();
 	state.burstHistory = [];
 	state.flashLines.clear();
+	state.customVirtualFiles = null;
 	resetRuntimeState(state.runtime);
 	els.checkBanner.classList.add('is-hidden');
 
@@ -935,6 +939,41 @@ function init(): void {
 		} else if (e.key === 'Enter' && tag !== 'BUTTON') {
 			runSimulation(true);
 		}
+	});
+
+	// Initialize visual Config Builder modal
+	initConfigBuilder({
+		showToast,
+		closeModal,
+		onApplyToSimulator: (output) => {
+			if (state.burstTimer) {
+				window.clearInterval(state.burstTimer);
+				state.burstTimer = null;
+			}
+			state.configText = output.code;
+			state.selectedLineNumber = null;
+			state.selectedDirective = null;
+			state.toggleStates.clear();
+			state.burstHistory = [];
+			state.flashLines.clear();
+			const rootMatch = output.code.match(/\broot\s+([^;\s]+);/);
+			const rootBase = (rootMatch ? rootMatch[1] : '/var/www/app').replace(/\/+$/, '');
+			state.customVirtualFiles = [`${rootBase}/index.html`, `${rootBase}/404.html`, `${rootBase}/assets/main.js`];
+			resetRuntimeState(state.runtime);
+
+			els.reqScheme.value = output.suggestedRequest.scheme;
+			els.reqMethod.value = output.suggestedRequest.method;
+			els.reqHost.value = output.suggestedRequest.host;
+			els.reqPath.value = output.suggestedRequest.path;
+			els.configTextarea.value = output.code;
+
+			els.toggleStrip.innerHTML = '';
+			els.toggleStrip.classList.add('is-hidden');
+			setConfigMode('inspect');
+			runNginxCheck(true);
+			runSimulation(true);
+			showToast(`Loaded generated ${output.filename} into simulator!`);
+		},
 	});
 
 	// Initial boot

@@ -1,0 +1,94 @@
+---
+import WindowFrame from './WindowFrame.astro';
+import { BUILDER_PRESETS } from '../lib/nginxGenerator';
+---
+
+<div class="modal-backdrop" id="modal-builder" role="dialog" aria-modal="true" aria-label="Nginx Configuration Builder">
+	<div class="modal-dialog modal-dialog--wide">
+		<WindowFrame title="CONFIG_BUILDER • VISUAL UI → NGINX.CONF">
+			<div slot="actions">
+				<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--neutral" data-close-modal="modal-builder">
+					Close
+				</button>
+			</div>
+
+			<!-- Quick Starter Presets -->
+			<div class="builder-presets">
+				<span class="builder-presets__label">Presets:</span>
+				{BUILDER_PRESETS.map((preset, idx) => (
+					<button
+						type="button"
+						class="toggle-chip"
+						data-builder-preset={preset.id}
+						aria-pressed={idx === 0 ? 'true' : 'false'}
+						title={preset.desc}
+					>
+						<span>{preset.label}</span>
+					</button>
+				))}
+				<div class="config-mode-tabs" role="group" aria-label="Output format" style="margin-left:auto;">
+					<button type="button" class="config-mode-btn" id="bld-mode-full" aria-pressed="true">
+						Full nginx.conf
+					</button>
+					<button type="button" class="config-mode-btn" id="bld-mode-site" aria-pressed="false">
+						Site Snippet
+					</button>
+				</div>
+			</div>
+
+			<div class="builder-grid">
+				<!-- Left: UI Controls -->
+				<div class="builder-left">
+					<div class="tab-bar" role="tablist" aria-label="Configuration sections">
+						<button type="button" class="tab-btn" role="tab" data-builder-tab="server" aria-selected="true">
+							Server &amp; SSL
+						</button>
+						<button type="button" class="tab-btn" role="tab" data-builder-tab="routes" aria-selected="false">
+							Routes
+						</button>
+						<button type="button" class="tab-btn" role="tab" data-builder-tab="upstream" aria-selected="false">
+							Upstreams
+						</button>
+						<button type="button" class="tab-btn" role="tab" data-builder-tab="guard" aria-selected="false">
+							Speed &amp; Guard
+						</button>
+					</div>
+
+					<div class="builder-panel" id="bld-panel-server" role="tabpanel"></div>
+					<div class="builder-panel is-hidden" id="bld-panel-routes" role="tabpanel"></div>
+					<div class="builder-panel is-hidden" id="bld-panel-upstream" role="tabpanel"></div>
+					<div class="builder-panel is-hidden" id="bld-panel-guard" role="tabpanel"></div>
+				</div>
+
+				<!-- Right: Live Generated Code -->
+				<div class="builder-right">
+					<div class="builder-code-head">
+						<span class="builder-file-tag" id="bld-file-tag">/etc/nginx/nginx.conf</span>
+						<span class="header-pill" id="bld-syntax-pill">
+							<span class="header-pill__dot" id="bld-syntax-dot" aria-hidden="true"></span>
+							<span id="bld-syntax-text">syntax ok</span>
+						</span>
+					</div>
+
+					<div class="config-pane builder-code-pane">
+						<div class="config-lines builder-code-lines" id="bld-code-output"></div>
+					</div>
+
+					<div id="bld-warnings" class="check-banner check-banner--warn is-hidden"></div>
+
+					<div class="builder-actions">
+						<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--neutral" id="bld-copy">
+							Copy Config
+						</button>
+						<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--amber" id="bld-download">
+							Download .conf
+						</button>
+						<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--green" id="bld-apply">
+							Test in Simulator →
+						</button>
+					</div>
+				</div>
+			</div>
+		</WindowFrame>
+	</div>
+</div>
