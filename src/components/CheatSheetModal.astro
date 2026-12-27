@@ -1,0 +1,59 @@
+---
+import WindowFrame from './WindowFrame.astro';
+---
+
+<div class="modal-backdrop" id="modal-cheat" role="dialog" aria-modal="true" aria-label="Nginx Cheat Sheet">
+	<div class="modal-dialog">
+		<WindowFrame title="CHEAT_SHEET • CLI, STATUSES & GOTCHAS">
+			<div slot="actions">
+				<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--neutral" data-close-modal="modal-cheat">
+					Close
+				</button>
+			</div>
+
+			<div class="cheat-grid">
+				<div class="cheat-card">
+					<h4>Essential CLI Commands</h4>
+					<ul>
+						<li><code>nginx -t</code> — Test config syntax before reloading.</li>
+						<li><code>nginx -T</code> — Test & dump full merged config with includes.</li>
+						<li><code>nginx -s reload</code> — Zero-downtime graceful reload.</li>
+						<li><code>nginx -s quit</code> — Graceful shutdown (finish active requests).</li>
+						<li><code>systemctl status nginx</code> — Check service state on Linux.</li>
+					</ul>
+				</div>
+				<div class="cheat-card">
+					<h4>Common Status Codes</h4>
+					<ul>
+						<li><code>301 / 302</code> — Permanent vs temporary redirect.</li>
+						<li><code>403</code> — Forbidden (<code>deny all;</code> or bad file perms).</li>
+						<li><code>404</code> — Not Found (check <code>root</code> vs <code>alias</code>!).</li>
+						<li><code>413</code> — Upload exceeded <code>client_max_body_size</code>.</li>
+						<li><code>429</code> — Blocked by <code>limit_req</code> rate limiter.</li>
+						<li><code>502</code> — Backend down / refused TCP connection.</li>
+						<li><code>504</code> — Backend exceeded <code>proxy_read_timeout</code>.</li>
+					</ul>
+				</div>
+				<div class="cheat-card">
+					<h4>Top 4 Config Gotchas</h4>
+					<ul>
+						<li><strong>Trailing slash on <code>proxy_pass</code></strong> strips the matched location prefix!</li>
+						<li><strong><code>root</code> appends</strong> the URL; <strong><code>alias</code> replaces</strong> the prefix.</li>
+						<li><strong>Inheritance trap:</strong> one <code>add_header</code> or <code>proxy_set_header</code> inside a child block wipes out parent headers!</li>
+						<li><strong>Forgetting <code>always</code></strong> skips security headers on 4xx/5xx pages.</li>
+					</ul>
+				</div>
+				<div class="cheat-card">
+					<h4>Standard Config Paths (Linux)</h4>
+					<ul>
+						<li><code>/etc/nginx/nginx.conf</code> — Main entry config.</li>
+						<li><code>/etc/nginx/conf.d/*.conf</code> — Drop-in site files.</li>
+						<li><code>/etc/nginx/sites-available/</code> — Debian/Ubuntu style.</li>
+						<li><code>/var/log/nginx/access.log</code> — Request logs.</li>
+						<li><code>/var/log/nginx/error.log</code> — Debug why 502/404 happened!</li>
+					</ul>
+				</div>
+			</div>
+		</WindowFrame>
+	</div>
+</div>

@@ -1,0 +1,31 @@
+---
+interface Props {
+	title: string;
+	shell?: boolean;
+	class?: string;
+	windowId?: string;
+}
+
+const { title, shell = false, class: className = '', windowId } = Astro.props;
+---
+
+<section
+	class:list={['os-window', shell && 'os-window--shell', className]}
+	id={windowId}
+	aria-label={title}
+>
+	<header class="os-titlebar">
+		<div class="traffic-lights" aria-hidden="true">
+			<button type="button" class="traffic-dot traffic-dot--red" data-dot="red" tabindex="-1"></button>
+			<button type="button" class="traffic-dot traffic-dot--mid" data-dot="mid" tabindex="-1"></button>
+			<button type="button" class="traffic-dot traffic-dot--green" data-dot="green" tabindex="-1"></button>
+		</div>
+		<h2 class="os-title">{title}</h2>
+		<div class="os-title-actions">
+			<slot name="actions" />
+		</div>
+	</header>
+	<div class="os-body">
+		<slot />
+	</div>
+</section>

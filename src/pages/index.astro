@@ -1,11 +1,246 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import WindowFrame from '../components/WindowFrame.astro';
+import DockIcons from '../components/DockIcons.astro';
+import ArchitectureModal from '../components/ArchitectureModal.astro';
+import PriorityLabModal from '../components/PriorityLabModal.astro';
+import CheatSheetModal from '../components/CheatSheetModal.astro';
+import { NGINX_MODULES } from '../data/nginxModules';
 ---
 
 <Layout>
-	<Welcome />
+	<main class="desktop-stage">
+		<WindowFrame title="NGINX_CONTROL" shell windowId="shell-window">
+			<div slot="actions">
+				<span class="header-pill" id="nginx-health-pill">
+					<span class="header-pill__dot" aria-hidden="true"></span>
+					<span id="nginx-health-text">syntax ok</span>
+				</span>
+			</div>
+
+			<!-- Compact OS toolbar -->
+			<div class="shell-toolbar">
+				<div class="shell-tagline">
+					<span class="module-chip" id="module-badge">01 • FILES</span>
+					<span id="module-tagline">
+						How Nginx organizes blocks, matches location priority, and maps URLs to disk files.
+					</span>
+				</div>
+				<div class="toolbar-btns">
+					<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--neutral" data-open-modal="modal-arch">
+						Architecture
+					</button>
+					<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--amber" data-open-modal="modal-lab">
+						Location Lab
+					</button>
+					<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--neutral" data-open-modal="modal-cheat">
+						Cheat Sheet
+					</button>
+					<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--green" id="btn-nginx-test">
+						nginx -t
+					</button>
+				</div>
+			</div>
+
+			<!-- Hero row: Iconic Scenario Picker + Live Request Pipeline -->
+			<div class="hero-grid">
+				<WindowFrame title="PICK_A_SCENARIO" windowId="picker-window">
+					<p class="picker-prompt">Select a config rule and click Send Request</p>
+
+					<div class="retro-listbox-wrap">
+						<ul
+							class="retro-listbox"
+							id="scenario-listbox"
+							role="listbox"
+							aria-label="Nginx configuration scenarios"
+						>
+						</ul>
+						<div class="retro-scrollbar" aria-hidden="true">
+							<div class="retro-scrollbar__thumb" id="scenario-thumb"></div>
+						</div>
+					</div>
+
+					<div class="picker-footer">
+						<span class="picker-mascot-hint" id="scenario-counter">1 / 5 scenarios</span>
+						<button type="button" class="glossy-btn" id="btn-send-request">
+							Send Request
+						</button>
+					</div>
+				</WindowFrame>
+
+				<WindowFrame title="LIVE_PIPELINE" windowId="pipeline-window">
+					<div slot="actions">
+						<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--amber" id="btn-burst">
+							Send 5x Burst
+						</button>
+					</div>
+
+					<form class="request-bar" id="request-form">
+						<select id="req-scheme" class="req-select" aria-label="Protocol scheme">
+							<option value="http">http://</option>
+							<option value="https">https://</option>
+						</select>
+						<select id="req-method" class="req-select" aria-label="HTTP method">
+							<option value="GET">GET</option>
+							<option value="POST">POST</option>
+						</select>
+						<input
+							type="text"
+							id="req-host"
+							class="req-input req-input--host"
+							value="app.example.com"
+							aria-label="Host header"
+							spellcheck="false"
+						/>
+						<input
+							type="text"
+							id="req-path"
+							class="req-input req-input--path"
+							value="/static/app.js"
+							aria-label="Request path"
+							spellcheck="false"
+						/>
+					</form>
+
+					<div class="pipeline-stage">
+						<div class="pipeline-track">
+							<div class="pipe-node" id="node-client">
+								<span class="pipe-node__badge">Client</span>
+								<div class="pipe-node__title" id="client-title">GET /static/app.js</div>
+								<div class="pipe-node__meta" id="client-meta">http://app.example.com</div>
+							</div>
+
+							<div class="pipe-wire" aria-hidden="true"></div>
+
+							<div class="pipe-node" id="node-nginx">
+								<span class="pipe-node__badge">Nginx Worker</span>
+								<div class="pipe-node__title" id="nginx-title">location /static/</div>
+								<div class="pipe-node__meta" id="nginx-meta">root /var/www/assets</div>
+							</div>
+
+							<div class="pipe-wire" aria-hidden="true"></div>
+
+							<div class="pipe-node" id="node-target">
+								<span class="pipe-node__badge" id="target-badge">Target</span>
+								<div class="pipe-node__title" id="target-title">Disk Lookup</div>
+								<div class="pipe-node__meta" id="target-meta">/var/www/assets/static/app.js</div>
+							</div>
+						</div>
+
+						<!-- Animated chibi packet courier mascot honoring image.png -->
+						<div class="courier-lane" aria-hidden="true">
+							<div class="courier-runner" id="courier-runner">
+								<span class="courier-packet-tag" id="courier-tag">GET</span>
+								<DockIcons name="mascot" />
+							</div>
+						</div>
+
+						<div class="pipeline-status-strip">
+							<div class="status-badge" id="status-badge">Ready — click Send Request</div>
+							<div class="burst-log" id="burst-log"></div>
+						</div>
+
+						<div class="upstream-pool is-hidden" id="upstream-pool">
+							<div class="upstream-pool__head">
+								<span>Upstream Servers (click a node to toggle UP / DOWN)</span>
+								<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--neutral" id="btn-reset-nodes">
+									Reset Pool
+								</button>
+							</div>
+							<div class="upstream-cards" id="upstream-cards"></div>
+						</div>
+					</div>
+				</WindowFrame>
+			</div>
+
+			<!-- Middle row: Interactive nginx.conf Inspector/Editor + Brain Log -->
+			<div class="detail-grid">
+				<WindowFrame title="NGINX.CONF" windowId="config-window">
+					<div slot="actions">
+						<div class="config-mode-tabs" role="group" aria-label="Config view mode">
+							<button type="button" class="config-mode-btn" id="mode-inspect" aria-pressed="true">
+								Inspect
+							</button>
+							<button type="button" class="config-mode-btn" id="mode-edit" aria-pressed="false">
+								Edit
+							</button>
+						</div>
+					</div>
+
+					<div class="toggle-strip" id="toggle-strip"></div>
+
+					<div class="config-pane">
+						<div class="config-lines" id="config-lines" role="region" aria-label="Interactive nginx.conf lines"></div>
+						<textarea
+							id="config-textarea"
+							class="config-textarea is-hidden"
+							spellcheck="false"
+							aria-label="Editable nginx.conf"
+						></textarea>
+						<div class="config-hint">
+							<span id="config-hint-text">Click any line in nginx.conf to inspect what that directive does.</span>
+							<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--neutral" id="btn-reset-config">
+								Reset Config
+							</button>
+						</div>
+					</div>
+
+					<div id="check-banner" class="check-banner is-hidden" role="status"></div>
+				</WindowFrame>
+
+				<WindowFrame title="BRAIN_LOG" windowId="brain-window">
+					<div class="tab-bar" role="tablist" aria-label="Explanation panels">
+						<button type="button" class="tab-btn" role="tab" data-tab="explain" aria-selected="true">
+							Explain
+						</button>
+						<button type="button" class="tab-btn" role="tab" data-tab="trace" aria-selected="false">
+							Match Trace
+						</button>
+						<button type="button" class="tab-btn" role="tab" data-tab="response" aria-selected="false">
+							Response
+						</button>
+					</div>
+
+					<div class="info-panel" id="tab-explain" role="tabpanel"></div>
+					<div class="info-panel is-hidden" id="tab-trace" role="tabpanel"></div>
+					<div class="info-panel is-hidden" id="tab-response" role="tabpanel"></div>
+				</WindowFrame>
+			</div>
+
+			<!-- Signature 5-keycap beveled dock directly echoing image.png -->
+			<nav class="dock-wrap" aria-label="Nginx topic modules">
+				<div class="dock-row">
+					{NGINX_MODULES.map((mod, idx) => (
+						<div class="dock-item">
+							<button
+								type="button"
+								class="dock-key"
+								data-module-id={mod.id}
+								aria-pressed={idx === 0 ? 'true' : 'false'}
+								aria-label={`${mod.name} module (key ${idx + 1})`}
+								title={`${mod.name} (Press ${idx + 1})`}
+							>
+								<DockIcons name={mod.id} />
+							</button>
+							<span class="dock-label">{mod.dockLabel}</span>
+						</div>
+					))}
+				</div>
+				<div class="dock-hints">
+					Keys: <kbd>1</kbd>–<kbd>5</kbd> switch topic &nbsp;•&nbsp; <kbd>↑</kbd>/<kbd>↓</kbd> scenario
+					&nbsp;•&nbsp; <kbd>Enter</kbd> send request &nbsp;•&nbsp; <kbd>Esc</kbd> close modal
+				</div>
+			</nav>
+		</WindowFrame>
+	</main>
+
+	<ArchitectureModal />
+	<PriorityLabModal />
+	<CheatSheetModal />
+
+	<div class="os-toast" id="os-toast" role="status" aria-live="polite"></div>
 </Layout>
+
+<script>
+	import '../scripts/app';
+</script>

@@ -1,0 +1,37 @@
+---
+import WindowFrame from './WindowFrame.astro';
+---
+
+<div class="modal-backdrop" id="modal-lab" role="dialog" aria-modal="true" aria-label="Location Priority Lab">
+	<div class="modal-dialog">
+		<WindowFrame title="LOCATION_LAB • PRIORITY RACE SIMULATOR">
+			<div slot="actions">
+				<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--neutral" data-close-modal="modal-lab">
+					Close
+				</button>
+			</div>
+
+			<p style="margin:0 0 8px; font-size:0.86rem; font-weight:600;">
+				Type any URL path and watch Nginx’s 4-tier matching order decide the winner live:
+				<code>=</code> exact &gt; <code>^~</code> preferential prefix &gt; <code>~</code>/<code>~*</code> regex (top-down) &gt; longest prefix.
+			</p>
+
+			<div class="request-bar">
+				<span style="font-family:var(--font-mono); font-size:0.78rem; font-weight:700;">PATH:</span>
+				<input
+					type="text"
+					id="lab-path-input"
+					class="req-input req-input--path"
+					value="/images/logo.png"
+					spellcheck="false"
+				/>
+				<button type="button" class="glossy-btn glossy-btn--sm" data-lab-sample="/exact">/exact</button>
+				<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--amber" data-lab-sample="/static/pic.png">/static/pic.png</button>
+				<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--green" data-lab-sample="/images/logo.png">/images/logo.png</button>
+				<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--neutral" data-lab-sample="/docs/guide">/docs/guide</button>
+			</div>
+
+			<div id="lab-results" class="lab-tier-list"></div>
+		</WindowFrame>
+	</div>
+</div>

@@ -1,0 +1,82 @@
+---
+import WindowFrame from './WindowFrame.astro';
+---
+
+<div class="modal-backdrop" id="modal-arch" role="dialog" aria-modal="true" aria-labelledby="arch-title">
+	<div class="modal-dialog">
+		<WindowFrame title="ARCHITECTURE • MASTER → WORKERS → EPOLL">
+			<div slot="actions">
+				<button type="button" class="glossy-btn glossy-btn--sm glossy-btn--neutral" data-close-modal="modal-arch">
+					Close
+				</button>
+			</div>
+
+			<div class="arch-compare">
+				<article class="arch-card">
+					<h3>Why Nginx is Fast (Event-Driven)</h3>
+					<p>
+						1 <strong>Master</strong> process reads <code>nginx.conf</code>, validates it, and manages
+						a small pool of <strong>Worker</strong> processes (usually 1 per CPU core). Each worker runs
+						a non-blocking OS event loop (<code>epoll</code>/<code>kqueue</code>) that juggles thousands
+						of idle sockets in tiny RAM.
+					</p>
+					<div style="display:flex; flex-direction:column; gap:6px; font-family:var(--font-mono); font-size:0.74rem;">
+						<div class="hier-box" style="text-align:center; background:#ffd166;">
+							<strong>Master Process</strong> (reads config, reloads zero-downtime)
+						</div>
+						<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+							<div class="hier-box" style="background:#d9f7e5; text-align:center;">
+								<strong>Worker #1</strong><br />epoll loop • 1,024 conns
+							</div>
+							<div class="hier-box" style="background:#d9f7e5; text-align:center;">
+								<strong>Worker #2</strong><br />epoll loop • 1,024 conns
+							</div>
+						</div>
+					</div>
+				</article>
+
+				<article class="arch-card">
+					<h3>vs Classic Thread-Per-Connection</h3>
+					<p>
+						Spawning one heavy thread or process per visitor works great for 100 users, but at 10,000
+						slow mobile clients RAM spikes and the CPU wastes time context-switching instead of serving bytes.
+					</p>
+					<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px; font-family:var(--font-mono); font-size:0.68rem;">
+						<div class="hier-box" style="background:#fde0e0; text-align:center; padding:5px;">Thread 1<br />waiting...</div>
+						<div class="hier-box" style="background:#fde0e0; text-align:center; padding:5px;">Thread 2<br />waiting...</div>
+						<div class="hier-box" style="background:#fde0e0; text-align:center; padding:5px;">Thread 3<br />waiting...</div>
+						<div class="hier-box" style="background:#fde0e0; text-align:center; padding:5px;">Thread N<br />blocked</div>
+					</div>
+					<p style="margin-top:8px; margin-bottom:0; font-size:0.74rem;">
+						<strong>Reload magic:</strong> <code>nginx -s reload</code> spins up new workers with the new
+						config while old workers finish existing requests gracefully!
+					</p>
+				</article>
+			</div>
+
+			<div class="hierarchy-tree">
+				<strong style="font-family:var(--font-ui); font-size:0.86rem;">
+					nginx.conf Block Context Hierarchy (Inner blocks inherit outer settings!)
+				</strong>
+				<div class="hier-box">
+					<strong>main</strong> — <code>user</code>, <code>worker_processes auto;</code>, <code>error_log</code>, <code>pid</code>
+				</div>
+				<div class="hier-box hier-box--lvl2">
+					<strong>events &#123; ... &#125;</strong> — <code>worker_connections 1024;</code>, <code>multi_accept</code>
+				</div>
+				<div class="hier-box hier-box--lvl2">
+					<strong>http &#123; ... &#125;</strong> — <code>include mime.types;</code>, <code>gzip on;</code>, <code>limit_req_zone</code>, <code>proxy_cache_path</code>
+				</div>
+				<div class="hier-box hier-box--lvl3">
+					<strong>upstream api_pool &#123; ... &#125;</strong> — <code>least_conn;</code>, <code>ip_hash;</code>, <code>server 10.0.0.1:8080 weight=3;</code>
+				</div>
+				<div class="hier-box hier-box--lvl3">
+					<strong>server &#123; ... &#125;</strong> — <code>listen 443 ssl;</code>, <code>server_name app.example.com;</code>, <code>root</code>, <code>ssl_certificate</code>
+				</div>
+				<div class="hier-box hier-box--lvl4">
+					<strong>location [=|~|~*|^~] /path &#123; ... &#125;</strong> — <code>try_files</code>, <code>proxy_pass</code>, <code>alias</code>, <code>return</code>, <code>limit_req</code>
+				</div>
+			</div>
+		</WindowFrame>
+	</div>
+</div>
